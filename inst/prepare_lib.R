@@ -6,8 +6,8 @@
 unlink("inst/htmlwidgets/lib", recursive = TRUE)
 dir.create("inst/htmlwidgets/lib")
 
-highlightjs_ver <- "11.11.1"
-diff2html_ver <- "3.4.56"
+highlightjs_ver <- "11.12.0"
+diff2html_ver <- "3.4.61"
 jsdiff_ver <- "9.0.0"
 
 
