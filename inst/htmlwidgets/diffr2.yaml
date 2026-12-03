@@ -9,8 +9,8 @@ dependencies:
       - link: github-dark.min.css
         media: "screen and (prefers-color-scheme: dark)"
   - name: diff2html
-    version: 3.4.61
-    src: "htmlwidgets/lib/diff2html-3.4.61"
+    version: 3.5.0
+    src: "htmlwidgets/lib/diff2html-3.5.0"
     script:
       - diff2html-ui.min.js
     stylesheet:
