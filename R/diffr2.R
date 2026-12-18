@@ -13,20 +13,39 @@
 #' @export
 create_diff <- function(oldFile = NULL, newFile = NULL) {
 
-  if (!is.null(oldFile) && !is.null(newFile)) {
-    if (!file.exists(oldFile) || !file.exists(newFile)) {
-      old <- oldFile
-      oldFile <- "file"
-      new <- newFile
-      newFile <- "file"
-    } else {
-      old <- paste(readLines(oldFile), collapse = "\n")
-      oldFile <- basename(oldFile)
-      new <- paste(readLines(newFile), collapse = "\n")
-      newFile <- basename(newFile)
-    }
-  } else {
+  if (is.null(oldFile) || is.null(newFile)) {
     stop("oldFile and/or newFile not found")
+  }
+
+  # R 4.1 on Windows errors if the string cannot be converted to a file name
+  are_files <- length(oldFile) == 1 && length(newFile) == 1 &&
+    isTRUE(tryCatch(suppressWarnings(file.exists(oldFile) && file.exists(newFile)), error = function(e) FALSE))
+
+  if (are_files) {
+    old_bytes <- readBin(oldFile, what = "raw", n = file.size(oldFile))
+    new_bytes <- readBin(newFile, what = "raw", n = file.size(newFile))
+    oldFile <- basename(oldFile)
+    newFile <- basename(newFile)
+
+    if (any(old_bytes == as.raw(0L)) || any(new_bytes == as.raw(0L))) {
+      if (identical(old_bytes, new_bytes)) return("")
+      return(sprintf("diff --git %s %s\nBinary files %s and %s differ\n", oldFile, newFile, oldFile, newFile))
+    }
+
+    texts <- c(rawToChar(old_bytes), rawToChar(new_bytes))
+    utf8 <- validUTF8(texts)
+    Encoding(texts)[utf8] <- "UTF-8"
+    cp1252 <- iconv(texts[!utf8], from = "CP1252", to = "UTF-8")
+    cp1252[is.na(cp1252)] <- iconv(texts[!utf8][is.na(cp1252)], from = "latin1", to = "UTF-8")
+    texts[!utf8] <- cp1252
+    texts <- gsub("\r\n", "\n", texts, fixed = TRUE)
+    old <- texts[1]
+    new <- texts[2]
+  } else {
+    old <- paste(enc2utf8(oldFile), collapse = "\n")
+    new <- paste(enc2utf8(newFile), collapse = "\n")
+    oldFile <- "file"
+    newFile <- "file"
   }
 
   ct <- V8::v8()
@@ -110,7 +129,15 @@ diffr2 <- function(
   # override if diff is provided (could be from git diff etc.)
   if (!is.null(diff)) {
     # support reading diff from file
-    if (file.exists(diff)) diff <- paste(readLines(diff), collapse = "\n")
+    if (length(diff) == 1 && isTRUE(tryCatch(suppressWarnings(file.exists(diff)), error = function(e) FALSE))) {
+      bytes <- readBin(diff, what = "raw", n = file.size(diff))
+      diff <- rawToChar(bytes)
+      if (validUTF8(diff)) {
+        Encoding(diff) <- "UTF-8"
+      } else {
+        diff <- iconv(diff, from = "latin1", to = "UTF-8")
+      }
+    }
   } else {
     diff <- create_diff(oldFile, newFile)
   }
