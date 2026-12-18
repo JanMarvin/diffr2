@@ -82,6 +82,7 @@ create_diff <- function(oldFile = NULL, newFile = NULL) {
 #' @param maxLineSizeInBlockForComparison maximum number os characters of the bigger line in a block to apply comparison, default is 200
 #' @param divname the default is `'htmlwidget_container'`, for shiny it must match the `output$divname`
 #' @param colorScheme color scheme to use for the diff, default is 'auto'. Possible values are light, dark, and auto which will use the browser's preferred color scheme.
+#' @param colorSchemeSwitch show a button to switch between light and dark mode: TRUE or FALSE, default is TRUE
 #' @importFrom htmlwidgets createWidget
 #' @export
 #' @examples
@@ -117,7 +118,8 @@ diffr2 <- function(
     matchingMaxComparisons = 2500,
     maxLineSizeInBlockForComparison = 200,
     divname = "htmlwidget_container",
-    colorScheme = "auto"
+    colorScheme = "auto",
+    colorSchemeSwitch = TRUE
 ) {
 
   if (is.null(oldFile) && is.null(newFile) && is.null(diff))
@@ -163,7 +165,12 @@ diffr2 <- function(
     matchingMaxComparisons = as.character(matchingMaxComparisons),
     maxLineSizeInBlockForComparison = as.character(maxLineSizeInBlockForComparison),
     divname = divname,
-    colorScheme = as.character(colorScheme)
+    colorScheme = as.character(colorScheme),
+    colorSchemeSwitch = colorSchemeSwitch,
+    highlightCss = paste(
+      readLines(system.file("htmlwidgets/lib/highlight.js-11.12.0/github.min.css", package = "diffr2"), warn = FALSE),
+      collapse = "\n"
+    )
   )
 
   # create the widget

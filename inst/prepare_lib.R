@@ -67,10 +67,6 @@ curl::curl_download(jsdiff_lic, paste0(jsdiff, "/LICENSE"))
 diffr2_yaml <- sprintf(
 "# (uncomment to add a dependency)
 dependencies:
-  - name: highlight.js
-    version: %s
-    src: \"htmlwidgets/lib/highlight.js-%s\"
-    stylesheet: github.min.css
   - name: diff2html
     version: %s
     src: \"htmlwidgets/lib/diff2html-%s\"
@@ -78,7 +74,6 @@ dependencies:
       - diff2html-ui.min.js
     stylesheet:
       - link: diff2html.min.css",
-highlightjs_ver, highlightjs_ver,
 diff2html_ver, diff2html_ver
 )
 writeLines(diffr2_yaml, "inst/htmlwidgets/diffr2.yaml")
@@ -88,5 +83,10 @@ r_diffr2 <- gsub(
   pattern = "js/jsdiff-[^/]+/diff.min.js",
   replacement = sprintf("js/jsdiff-%s/diff.min.js", jsdiff_ver),
   x = readLines("R/diffr2.R")
+)
+r_diffr2 <- gsub(
+  pattern = "lib/highlight.js-[^/]+/github.min.css",
+  replacement = sprintf("lib/highlight.js-%s/github.min.css", highlightjs_ver),
+  x = r_diffr2
 )
 writeLines(r_diffr2, "R/diffr2.R")
