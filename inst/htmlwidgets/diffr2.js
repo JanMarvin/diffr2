@@ -24,6 +24,8 @@ HTMLWidgets.widget({
               scoped.push(selectors.join(",") + "{" + rule.style.cssText + "}");
             });
           });
+          // the theme background must not cover the added and removed line colors
+          scoped.push('[data-diffr2-scheme] .d2h-code-line-ctn.hljs{background:transparent}');
           style.textContent = scoped.join("\n");
         }
 
