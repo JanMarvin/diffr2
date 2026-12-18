@@ -77,8 +77,8 @@ writeLines(diffr2_yaml, "inst/htmlwidgets/diffr2.yaml")
 
 ## update jsdiff
 r_diffr2 <- gsub(
-  pattern = "js/jsdiff-*.diff.min.js",
-  replacement = sprintf("js/jsdiff-%s.diff.min.js", jsdiff_ver),
+  pattern = "js/jsdiff-[^/]+/diff.min.js",
+  replacement = sprintf("js/jsdiff-%s/diff.min.js", jsdiff_ver),
   x = readLines("R/diffr2.R")
 )
 writeLines(r_diffr2, "R/diffr2.R")
