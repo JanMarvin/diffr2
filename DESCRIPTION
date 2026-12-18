@@ -9,8 +9,10 @@ Authors@R:
 Description: An R interface to the 'diff2html' JavaScript library (see <https://github.com/rtfpessoa/diff2html> for information).
   Based on the diffr package by John Muschelli. Includes copies of javascript libraries jsdiff and diff2html.
 Imports: V8, htmlwidgets
+Suggests: shiny, testthat (>= 3.0.0)
 BugReports: https://github.com/JanMarvin/diffr2/issues
 License: MIT + file LICENSE
 Language: en-US
 Encoding: UTF-8
+Config/testthat/edition: 3
 Config/roxygen2/version: 8.1.2
