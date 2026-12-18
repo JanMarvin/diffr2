@@ -28,7 +28,7 @@ diffr2(
   matchingMaxComparisons = 2500,
   maxLineSizeInBlockForComparison = 200,
   divname = "htmlwidget_container",
-  colorScheme = "auto",
+  colorScheme = "rstudio",
   colorSchemeSwitch = TRUE
 )
 }
@@ -79,7 +79,7 @@ diffr2(
 
 \item{divname}{the default is `'htmlwidget_container'`, for shiny it must match the `output$divname`}
 
-\item{colorScheme}{color scheme to use for the diff, default is 'auto'. Possible values are light, dark, and auto which will use the browser's preferred color scheme.}
+\item{colorScheme}{color scheme to use for the diff, default is 'rstudio'. Possible values are light, dark, auto which will use the browser's preferred color scheme, and rstudio, the default, which uses the editor theme of the running RStudio session, its light or dark mode and its background and foreground colors. It requires the rstudioapi package and falls back to auto outside of RStudio, and while knitting, so that saved and shared widgets do not carry the colors of the current session.}
 
 \item{colorSchemeSwitch}{show a button to switch between light and dark mode: TRUE or FALSE, default is TRUE}
 }

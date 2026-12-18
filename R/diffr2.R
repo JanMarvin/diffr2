@@ -81,7 +81,7 @@ create_diff <- function(oldFile = NULL, newFile = NULL) {
 #' @param matchingMaxComparisons perform at most this much comparisons for line matching a block of changes, default is 2500
 #' @param maxLineSizeInBlockForComparison maximum number os characters of the bigger line in a block to apply comparison, default is 200
 #' @param divname the default is `'htmlwidget_container'`, for shiny it must match the `output$divname`
-#' @param colorScheme color scheme to use for the diff, default is 'auto'. Possible values are light, dark, and auto which will use the browser's preferred color scheme.
+#' @param colorScheme color scheme to use for the diff, default is 'rstudio'. Possible values are light, dark, auto which will use the browser's preferred color scheme, and rstudio, the default, which uses the editor theme of the running RStudio session, its light or dark mode and its background and foreground colors. It requires the rstudioapi package and falls back to auto outside of RStudio, and while knitting, so that saved and shared widgets do not carry the colors of the current session.
 #' @param colorSchemeSwitch show a button to switch between light and dark mode: TRUE or FALSE, default is TRUE
 #' @importFrom htmlwidgets createWidget
 #' @export
@@ -118,7 +118,7 @@ diffr2 <- function(
     matchingMaxComparisons = 2500,
     maxLineSizeInBlockForComparison = 200,
     divname = "htmlwidget_container",
-    colorScheme = "auto",
+    colorScheme = "rstudio",
     colorSchemeSwitch = TRUE
 ) {
 
@@ -144,6 +144,29 @@ diffr2 <- function(
     diff <- create_diff(oldFile, newFile)
   }
 
+  theme <- NULL
+  if (identical(colorScheme, "rstudio")) {
+    if (!isTRUE(getOption("knitr.in.progress")) && requireNamespace("rstudioapi", quietly = TRUE) && rstudioapi::isAvailable("1.2.1255")) {
+      info <- rstudioapi::getThemeInfo()
+      bg <- as.integer(regmatches(info$background, gregexpr("[0-9]+", info$background))[[1]][1:3])
+      fg <- as.integer(regmatches(info$foreground, gregexpr("[0-9]+", info$foreground))[[1]][1:3])
+      if (!anyNA(bg) && !anyNA(fg)) {
+        # file header, border, line border and dim text: the background mixed with the foreground
+        mixed <- round(bg + outer(fg - bg, c(0.06, 0.2, 0.1, 0.5)))
+        theme <- list(
+          scheme = if (isTRUE(info$dark)) "dark" else "light",
+          bg = sprintf("#%02x%02x%02x", bg[1], bg[2], bg[3]),
+          color = sprintf("#%02x%02x%02x", fg[1], fg[2], fg[3]),
+          header = sprintf("#%02x%02x%02x", mixed[1, 1], mixed[2, 1], mixed[3, 1]),
+          border = sprintf("#%02x%02x%02x", mixed[1, 2], mixed[2, 2], mixed[3, 2]),
+          line = sprintf("#%02x%02x%02x", mixed[1, 3], mixed[2, 3], mixed[3, 3]),
+          dim = sprintf("#%02x%02x%02x", mixed[1, 4], mixed[2, 4], mixed[3, 4])
+        )
+      }
+    }
+    colorScheme <- if (is.null(theme)) "auto" else theme$scheme
+  }
+
   # forward options using x
   x <- list(
     diffString = diff,
@@ -167,6 +190,7 @@ diffr2 <- function(
     divname = divname,
     colorScheme = as.character(colorScheme),
     colorSchemeSwitch = colorSchemeSwitch,
+    theme = theme,
     highlightCss = paste(
       readLines(system.file("htmlwidgets/lib/highlight.js-11.12.0/github.min.css", package = "diffr2"), warn = FALSE),
       collapse = "\n"

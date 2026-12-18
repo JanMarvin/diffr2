@@ -26,6 +26,8 @@ HTMLWidgets.widget({
           });
           // the theme background must not cover the added and removed line colors
           scoped.push('[data-diffr2-scheme] .d2h-code-line-ctn.hljs{background:transparent}');
+          // the heading of the file list uses the font of the file headers
+          scoped.push('.d2h-file-list-wrapper{font-family:"Source Sans Pro","Helvetica Neue",Helvetica,Arial,sans-serif;font-size:16px}');
           style.textContent = scoped.join("\n");
         }
 
@@ -77,12 +79,30 @@ HTMLWidgets.widget({
               node.classList.replace("d2h-" + s + "-color-scheme", "d2h-" + scheme + "-color-scheme");
             });
           });
+          // colors of the RStudio theme, only for the scheme of that theme
+          var themed = x.theme && x.theme.scheme === scheme;
+          var vars = {
+            "bg-color": "bg", "color": "color", "file-header-bg-color": "header",
+            "border-color": "border", "file-header-border-color": "border",
+            "line-border-color": "line", "dim-color": "dim"
+          };
+          Object.keys(vars).forEach(function(name) {
+            ["light", "dark"].forEach(function(s) {
+              var property = "--d2h-" + s + "-" + name;
+              if (themed && s === scheme) {
+                targetElement.style.setProperty(property, x.theme[vars[name]]);
+              } else {
+                targetElement.style.removeProperty(property);
+              }
+            });
+          });
           // only for standalone widgets, do not restyle documents or apps
           if (document.getElementById("htmlwidget_container")) {
-            document.body.style.setProperty("background-color", scheme === "dark" ? "#0d1117" : "white", "important");
+            var background = themed ? x.theme.bg : (scheme === "dark" ? "#0d1117" : "white");
+            document.body.style.setProperty("background-color", background, "important");
           }
           button.textContent = scheme === "dark" ? "Light mode" : "Dark mode";
-          button.style.color = scheme === "dark" ? "#c9d1d9" : "#24292f";
+          button.style.color = themed ? x.theme.color : (scheme === "dark" ? "#c9d1d9" : "#24292f");
         };
 
         button.onclick = function() {
