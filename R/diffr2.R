@@ -123,6 +123,7 @@ diffr2 <- function(
     highlight = highlight,
     fileListToggle = fileListToggle,
     fileListStartVisible = fileListStartVisible,
+    fileContentToggle = fileContentToggle,
     outputFormat = outputFormat,
     drawFileList = drawFileList,
     diffMaxChanges = diffMaxChanges,

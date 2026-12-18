@@ -24,6 +24,7 @@ HTMLWidgets.widget({
           highlight: x.highlight,
           fileListToggle: x.fileListToggle,
           fileListStartVisible: x.fileListStartVisible,
+          fileContentToggle: x.fileContentToggle,
           outputFormat: x.outputFormat,
           drawFileList: x.drawFileList,
           diffMaxLineLength: x.diffMaxLineLength,
@@ -36,6 +37,7 @@ HTMLWidgets.widget({
           maxLineSizeInBlockForComparison: x.maxLineSizeInBlockForComparison,
           colorScheme: x.colorScheme,
         };
+        if (x.diffMaxChanges !== null) configuration.diffMaxChanges = x.diffMaxChanges;
         var diff2htmlUi = new Diff2HtmlUI(targetElement, x.diffString, configuration);
         diff2htmlUi.draw();
 
