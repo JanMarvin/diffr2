@@ -8,6 +8,14 @@ HTMLWidgets.widget({
       renderValue: function(x) {
         document.body.style.overflow = "auto";
 
+        // only for standalone widgets, do not restyle documents or apps
+        if (document.getElementById("htmlwidget_container") && x.colorScheme !== "light") {
+          var style = document.createElement("style");
+          var css = "body { background-color: #0d1117 !important; }";
+          style.textContent = x.colorScheme === "dark" ? css : "@media (prefers-color-scheme: dark) { " + css + " }";
+          document.head.appendChild(style);
+        }
+
         /*
           console.log(x);
           console.log(el);

@@ -3,11 +3,7 @@ dependencies:
   - name: highlight.js
     version: 11.12.0
     src: "htmlwidgets/lib/highlight.js-11.12.0"
-    stylesheet:
-      - link: github.min.css
-        media: "screen and (prefers-color-scheme: light)"
-      - link: github-dark.min.css
-        media: "screen and (prefers-color-scheme: dark)"
+    stylesheet: github.min.css
   - name: diff2html
     version: 3.8.17
     src: "htmlwidgets/lib/diff2html-3.8.17"

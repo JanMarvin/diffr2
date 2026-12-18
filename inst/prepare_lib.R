@@ -15,11 +15,23 @@ jsdiff_ver <- "9.0.0"
 highlightjs <- sprintf("inst/htmlwidgets/lib/highlight.js-%s", highlightjs_ver)
 dir.create(highlightjs)
 
-github_min_css <- sprintf("https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@%s/build/styles/github.min.css", highlightjs_ver)
-curl::curl_download(github_min_css, paste0(highlightjs, "/github.min.css"))
+github_min_css <- tempfile()
+curl::curl_download(sprintf("https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@%s/build/styles/github.min.css", highlightjs_ver), github_min_css)
 
-github_dark_min_css <- sprintf("https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@%s/build/styles/github-dark.min.css", highlightjs_ver)
-curl::curl_download(github_dark_min_css, paste0(highlightjs, "/github-dark.min.css"))
+github_dark_min_css <- tempfile()
+curl::curl_download(sprintf("https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@%s/build/styles/github-dark.min.css", highlightjs_ver), github_dark_min_css)
+
+writeLines(
+  c(
+    "@media screen and (prefers-color-scheme: light) {",
+    readLines(github_min_css, warn = FALSE),
+    "}",
+    "@media screen and (prefers-color-scheme: dark) {",
+    readLines(github_dark_min_css, warn = FALSE),
+    "}"
+  ),
+  paste0(highlightjs, "/github.min.css")
+)
 
 hightlightjs_lic <- sprintf("https://cdn.jsdelivr.net/npm/highlight.js@%s/LICENSE", highlightjs_ver)
 curl::curl_download(hightlightjs_lic, paste0(highlightjs, "/LICENSE"))
@@ -58,11 +70,7 @@ dependencies:
   - name: highlight.js
     version: %s
     src: \"htmlwidgets/lib/highlight.js-%s\"
-    stylesheet:
-      - link: github.min.css
-        media: \"screen and (prefers-color-scheme: light)\"
-      - link: github-dark.min.css
-        media: \"screen and (prefers-color-scheme: dark)\"
+    stylesheet: github.min.css
   - name: diff2html
     version: %s
     src: \"htmlwidgets/lib/diff2html-%s\"

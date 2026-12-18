@@ -13,5 +13,4 @@ BugReports: https://github.com/JanMarvin/diffr2/issues
 License: MIT + file LICENSE
 Language: en-US
 Encoding: UTF-8
-Remotes: JanMarvin/htmltools
 Config/roxygen2/version: 8.1.2
