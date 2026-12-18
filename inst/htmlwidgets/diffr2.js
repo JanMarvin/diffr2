@@ -16,7 +16,8 @@ HTMLWidgets.widget({
         // either needed?
         //document.addEventListener('DOMContentLoaded', function () {
         //$(funtion() {
-        var targetElement = document.getElementById(x.divname);
+        var targetElement = document.getElementById(x.divname) || el;
+        if (targetElement === el) el.style.height = "auto";
         var configuration = {
           synchronisedScroll: x.synchronisedScroll,
           stickyFileHeaders: x.stickyFileHeaders,

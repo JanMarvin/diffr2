@@ -14,4 +14,4 @@ License: MIT + file LICENSE
 Language: en-US
 Encoding: UTF-8
 Remotes: JanMarvin/htmltools
-Config/roxygen2/version: 8.1.1
+Config/roxygen2/version: 8.1.2
