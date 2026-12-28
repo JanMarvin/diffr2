@@ -1,5 +1,5 @@
 
-# requires curl
+# requires curl and esbuild
 
 # js and css files for htmlwidget
 
@@ -46,6 +46,14 @@ curl::curl_download(diff2html_min_css, paste0(diff2html, "/diff2html.min.css"))
 
 diff2html_ui_min_js <- sprintf("https://cdn.jsdelivr.net/npm/diff2html@%s/bundles/js/diff2html-ui.min.js", diff2html_ver)
 curl::curl_download(diff2html_ui_min_js, paste0(diff2html, "/diff2html-ui.min.js"))
+
+# older RStudio versions cannot parse the bundle as released
+status <- system2("esbuild", c(
+  shQuote(paste0(diff2html, "/diff2html-ui.min.js")),
+  "--target=chrome69", "--minify", "--charset=utf8", "--allow-overwrite",
+  shQuote(paste0("--outfile=", diff2html, "/diff2html-ui.min.js"))
+))
+stopifnot(status == 0)
 
 diff2html_lic <- sprintf("https://cdn.jsdelivr.net/npm/diff2html@%s/LICENSE.md", diff2html_ver)
 curl::curl_download(diff2html_lic, paste0(diff2html, "/LICENSE"))

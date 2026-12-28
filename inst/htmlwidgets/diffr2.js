@@ -1,3 +1,13 @@
+// missing in the browser of older RStudio versions
+[Element.prototype, DocumentFragment.prototype].forEach(function(proto) {
+  if (!proto.replaceChildren) {
+    proto.replaceChildren = function() {
+      while (this.firstChild) this.removeChild(this.firstChild);
+      this.append.apply(this, arguments);
+    };
+  }
+});
+
 HTMLWidgets.widget({
   name: 'diffr2',
   type: 'output',
@@ -109,7 +119,11 @@ HTMLWidgets.widget({
           choice = targetElement.getAttribute("data-diffr2-scheme") === "dark" ? "light" : "dark";
           apply();
         };
-        query.addEventListener("change", apply);
+        if (query.addEventListener) {
+          query.addEventListener("change", apply);
+        } else {
+          query.addListener(apply);
+        }
         if (x.colorSchemeSwitch) targetElement.prepend(button);
         apply();
 
