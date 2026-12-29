@@ -49,7 +49,7 @@ create_diff <- function(oldFile = NULL, newFile = NULL) {
   }
 
   ct <- V8::v8()
-  ct$source(system.file("js/jsdiff-9.0.0/diff.min.js", package = "diffr2"))
+  ct$source(system.file("js/jsdiff-10.0.1/diff.min.js", package = "diffr2"))
 
   z <- ct$call("function(oldFile, newFile, oldText, newText) {return Diff.createTwoFilesPatch(oldFile, newFile, oldText, newText);}",
                oldFile, newFile, old, new)
